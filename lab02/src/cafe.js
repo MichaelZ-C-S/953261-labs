@@ -32,6 +32,9 @@ export function findItem(menu, id) {
 // availableIn(menu, "dessert") → ["Mango Sticky Rice", "Coconut Ice Cream"]
 export function availableIn(menu, category) {
   // TODO
+  return menu
+    .filter((item) => item.category === category && item.available)
+    .map((item) => item.name);
 }
 
 // Task 5 — template literal + destructuring
@@ -41,6 +44,10 @@ export function availableIn(menu, category) {
 // Hint: start with  const { name, price, available } = item;
 export function menuLine(item) {
   // TODO
+  const { name, price, available } = item;
+  return available
+    ? `${name} — ${price} THB`
+    : `${name} — ${price} THB (sold out)`;
 }
 
 // Task 6 — spread
