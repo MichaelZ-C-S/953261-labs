@@ -80,6 +80,15 @@ export function orderTotal(order, menu) {
 // Return 0 when there are no orders.
 export function averageOrder(orders, menu) {
   // TODO
+  if (orders.length === 0) {
+    return 0;
+  }
+
+  const total = orders
+    .map((order) => orderTotal(order, menu))
+    .reduce((sum, value) => sum + value, 0);
+
+  return Number((total / orders.length).toFixed(2));
 }
 
 // ───────────── Stretch (optional) ─────────────
@@ -93,4 +102,9 @@ export function bestSeller(orders, menu) {
 // { drink: ["Thai Iced Tea", ...], food: [...], dessert: [...] }
 export function namesByCategory(menu) {
   // TODO
+}
+export function itemsWithTag(menu, tag) {
+  return menu
+    .filter((item) => item.tags.includes(tag))
+    .map((item) => item.name);
 }
