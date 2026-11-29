@@ -1,11 +1,11 @@
 # 953261 Lab 2 — Kad Café (Modern JavaScript)
 
-| | |
-|---|---|
-| **Name** | _your full name_ |
-| **Nickname** | _your nickname_ |
-| **Student ID** | _6xxxxxxxx_ |
-| **Section** | 701 |
+|                |             |
+| -------------- | ----------- |
+| **Name**       | _Zong Muen_ |
+| **Nickname**   | _Michael_   |
+| **Student ID** | _692115507_ |
+| **Section**    | 701         |
 
 ## How to run
 
@@ -18,7 +18,8 @@ npm start        # Part D — the daily report
 
 ## My own function (Part D)
 
-_Name of your function, what it returns, and which array methods it uses._
+itemsWithTag(menu, tag) returns the names of menu items with a selected tag.
+It uses filter to keep matching items and map to return their names.
 
 ## What I learned today
 
@@ -26,4 +27,4 @@ _Write 2–3 sentences in your own words: when would you use map, filter, find a
 
 ## AI-use statement
 
-_Did you use an AI tool in this lab? If yes, which one and for what. If no, write "No AI tools used."_
+I used ChatGPT to explain JavaScript array methods and Git commands.
