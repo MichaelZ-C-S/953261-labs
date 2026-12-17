@@ -16,6 +16,7 @@ const TABLES = [
 function helloRoute(app) {
   app.get("/hello", (req, res) => {
     const message = "Sawasdee from Kad Café";
+    res.send(message);
   });
 }
 
@@ -24,24 +25,26 @@ function itemRoute(app) {
   app.get("/menu/:id", (req, res) => {
     const item = MENU.find((i) => i.id === req.params.id);
     if (!item) {
-      res.status(404).json({ error: "Not on the menu" });
+      return res.status(404).json({ error: "Not on the menu" });
+    } else {
+      return res.json({ ...item, currency: "THB" });
     }
-    res.json({ ...item, currency: "THB" });
   });
 }
 
 // ---------- Bug 3: the wrong route answers ----------
 function todayRoute(app) {
-  app.get("/menu/:id", (req, res) => {
-    res.send(`Menu item ${req.params.id}`);
-  });
   app.get("/menu/today", (req, res) => {
     res.send("Today: Khao Soi");
+  });
+  app.get("/menu/:id", (req, res) => {
+    res.send(`Menu item ${req.params.id}`);
   });
 }
 
 // ---------- Bug 4: the order is empty ----------
 function orderRoute(app) {
+  app.use(express.json());
   app.post("/orders", (req, res) => {
     const { name } = req.body;
     res.status(201).send(`Order for ${name}`);
@@ -51,7 +54,7 @@ function orderRoute(app) {
 // ---------- Bug 5: table 2 exists, but nobody finds it ----------
 function tableRoute(app) {
   app.get("/tables/:id", (req, res) => {
-    const table = TABLES.find((t) => t.id === req.params.id);
+    const table = TABLES.find((t) => t.id === Number(req.params.id));
     if (!table) return res.status(404).send("No such table");
     res.send(`Table ${table.id} has ${table.seats} seats`);
   });
@@ -74,21 +77,56 @@ async function check(label, addRoutes, method, path, expected, body) {
     options.body = JSON.stringify(body);
   }
   try {
-    const res = await fetch(`http://127.0.0.1:${server.address().port}${path}`, options);
+    const res = await fetch(
+      `http://127.0.0.1:${server.address().port}${path}`,
+      options,
+    );
     const got = `${res.status} ${await res.text()}`;
     if (crash) console.log(`❌ ${label} → server error: ${crash}`);
     else if (got === expected) console.log(`✅ ${label}`);
     else console.log(`❌ ${label} → got "${got}", expected "${expected}"`);
   } catch (err) {
-    const why = err.name === "TimeoutError" ? "no answer after 1 second" : err.message;
+    const why =
+      err.name === "TimeoutError" ? "no answer after 1 second" : err.message;
     console.log(`❌ ${label} → ${crash ? `server error: ${crash}` : why}`);
   }
   server.closeAllConnections();
   server.close();
 }
 
-await check("Bug 1 GET /hello", helloRoute, "GET", "/hello", "200 Sawasdee from Kad Café");
-await check("Bug 2 GET /menu/X99", itemRoute, "GET", "/menu/X99", '404 {"error":"Not on the menu"}');
-await check("Bug 3 GET /menu/today", todayRoute, "GET", "/menu/today", "200 Today: Khao Soi");
-await check("Bug 4 POST /orders", orderRoute, "POST", "/orders", "201 Order for Mint", { name: "Mint" });
-await check("Bug 5 GET /tables/2", tableRoute, "GET", "/tables/2", "200 Table 2 has 4 seats");
+await check(
+  "Bug 1 GET /hello",
+  helloRoute,
+  "GET",
+  "/hello",
+  "200 Sawasdee from Kad Café",
+);
+await check(
+  "Bug 2 GET /menu/X99",
+  itemRoute,
+  "GET",
+  "/menu/X99",
+  '404 {"error":"Not on the menu"}',
+);
+await check(
+  "Bug 3 GET /menu/today",
+  todayRoute,
+  "GET",
+  "/menu/today",
+  "200 Today: Khao Soi",
+);
+await check(
+  "Bug 4 POST /orders",
+  orderRoute,
+  "POST",
+  "/orders",
+  "201 Order for Mint",
+  { name: "Mint" },
+);
+await check(
+  "Bug 5 GET /tables/2",
+  tableRoute,
+  "GET",
+  "/tables/2",
+  "200 Table 2 has 4 seats",
+);
