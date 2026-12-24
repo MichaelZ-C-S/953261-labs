@@ -1,0 +1,27 @@
+<%- include("partials/head") %>
+
+<%- include("partials/header") %>
+
+<h1>About <%= shop.name %></h1>
+
+<p>
+  Welcome to <%= shop.name %>!
+</p>
+
+<h2>Our Location</h2>
+
+<p>
+  You can find us at <%= shop.branch %>.
+</p>
+
+<h2>Opening Hours</h2>
+
+<p>
+  We are open from <%= shop.opens %> to <%= shop.closes %>.
+</p>
+
+<p>
+  <a href="/menu">Explore our menu →</a>
+</p>
+
+<%- include("partials/footer") %>
